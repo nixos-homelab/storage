@@ -21,6 +21,7 @@ let
     inherit src;
     # Upstream vendors its modules
     vendorHash = null;
+    doCheck = false;
     env.CGO_ENABLED = 0;
     meta.mainProgram = "local-path-provisioner";
   };

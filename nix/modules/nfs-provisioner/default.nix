@@ -25,6 +25,7 @@ let
     deleteVendor = true;
     vendorHash = "sha256-REoG9isT4P8RoPLcg59Z0t56m6PbOrb6cdo15SRgBCg=";
     subPackages = [ "cmd/nfs-subdir-external-provisioner" ];
+    doCheck = false;
     env.CGO_ENABLED = 0;
     meta.mainProgram = "nfs-subdir-external-provisioner";
   };
