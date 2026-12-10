@@ -21,6 +21,8 @@ pkgs.testers.runNixOSTest {
       homelab.k3s = {
         bundledNetworking = true;
         dataDir = lib.mkForce "/var/lib/k3s";
+        # A VM boot imports every image, as the first boot of an installed system does
+        zstdImages = true;
       };
       # On a real machine these are filesystems of their own, which exist before k3s and the NFS server start
       systemd.tmpfiles.rules = [
@@ -36,8 +38,15 @@ pkgs.testers.runNixOSTest {
         runAsUser = 900;
         runAsGroup = 900;
       };
-      # The CLI the test runs in place of the activation and service a real machine has
+      # The units a real machine has store the Secrets as soon as k3s is up, before the pods that need them start; the
+      # test runs the CLI on top of them
+      setup-secrets = {
+        enable = true;
+        autoSetup = true;
+      };
       environment.systemPackages = [ config.setup-secrets.script ];
+      # The consumer's namespace, which its own module would make
+      homelab.cluster.manifests.myapp.content = inputs.homelab-shared.lib.k8s.createNamespace { namespace = "myapp"; };
       # The node mounts its own export through the FQDN nfs-provisioner defaults to, which points at loopback
       networking.hosts."127.0.0.2" = [ "node.${config.homelab.workloads.domain}" ];
       services.nfs.server = {
@@ -51,7 +60,7 @@ pkgs.testers.runNixOSTest {
       };
       virtualisation = {
         memorySize = 4096;
-        cores = 2;
+        cores = 4;
         diskSize = 8192;
       };
     };

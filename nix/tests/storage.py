@@ -54,7 +54,8 @@ with subtest("storage: local-path creates a volume below its path for a pod that
         "spec: {storageClassName: local-path, accessModes: [ReadWriteOnce], resources: {requests: {storage: 1Mi}}}\n"
         "---\napiVersion: v1\nkind: Pod\n"
         "metadata: {name: local-test, namespace: default}\n"
-        f"spec: {{containers: [{{name: w, image: '{helper}', command: [sh, -c, 'echo ok >/data/f && sleep 3600'],"
+        f"spec: {{containers: [{{name: w, image: '{helper}',"
+        " command: [sh, -c, 'echo ok >/data/f && trap exit TERM; sleep 3600 & wait'],"
         " volumeMounts: [{name: d, mountPath: /data}]}], volumes: [{name: d, persistentVolumeClaim: {claimName: local-test}}]}\n"
         "EOF"
     )
@@ -66,11 +67,7 @@ with subtest("storage: local-path creates a volume below its path for a pod that
     node.succeed("test -s /var/lib/local-path/default/local-test/f")
 
 with subtest("storage: postgresql has generated passwords from Secrets, consumers get copies, the superuser's re-set at every start"):
-    node.wait_until_succeeds(f"{kubectl} get namespace postgresql", timeout=600)
-    # The consumer's namespace, which its own module would make
-    node.succeed(f"{kubectl} create namespace myapp")
-    # The test node doesn't enable setup-secrets' activation and service; a real one runs this on every deploy
-    node.succeed("setup-secrets --auto")
+    node.wait_for_unit("setup-secrets@cluster.service")
     secret = f"{kubectl} -n {{}} get secret {{}} -o jsonpath='{{{{.data.password}}}}' | base64 -d"
     first = node.succeed(secret.format("postgresql", "postgres-password"))
     node.succeed("setup-secrets --auto")
