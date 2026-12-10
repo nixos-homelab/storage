@@ -21,8 +21,6 @@ pkgs.testers.runNixOSTest {
       homelab.k3s = {
         bundledNetworking = true;
         dataDir = lib.mkForce "/var/lib/k3s";
-        # A VM boot imports every image, as the first boot of an installed system does
-        zstdImages = true;
       };
       # On a real machine these are filesystems of their own, which exist before k3s and the NFS server start
       systemd.tmpfiles.rules = [
