@@ -79,10 +79,6 @@ in
   options.homelab.postgresql = {
     enable = lib.mkEnableOption "PostgreSQL";
     debug = lib.mkEnableOption "debug mode";
-    dumpsVolume = lib.mkOption {
-      description = "Volume source (as specificed on the pod spec) to place database dumps in";
-      type = lib.types.attrsOf lib.types.anything;
-    };
     databases = lib.mkOption {
       description = "Databases to create and backup, indexed by serviceName";
       type = lib.types.attrsOf (
@@ -110,12 +106,6 @@ in
               };
               backup = {
                 enable = lib.mkEnableOption "backup of the database";
-                schedule = lib.mkOption {
-                  description = "Cronjob notation of when the database should be dumped";
-                  type = lib.types.nullOr lib.types.str;
-                  default = "10 3 * * *";
-                  example = "10 3 * * *";
-                };
               };
               setupCommands = lib.mkOption {
                 description = "Commands to run as a superuser in the database right after it has been created";
@@ -374,7 +364,7 @@ in
           lib.nameValuePair jobName {
             submodule = "cronjob";
             args = {
-              inherit (spec.backup) schedule;
+              schedule = lib.mkDefault "10 3 * * *";
               allowEgress = [ "postgresql" ];
               container = {
                 image = "${image.buildArgs.name}:${image.imageTag}";
