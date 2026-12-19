@@ -1,4 +1,7 @@
-{ inputs, ... }:
+{ config, inputs, ... }:
+let
+  inherit (config.homelab.features) storage-class-contract;
+in
 {
   homelab.features.nfs-provisioner =
     {
@@ -41,6 +44,7 @@
       imports = [
         inputs.homelab-monitoring.nixosModules.alloy-contract
         inputs.homelab-monitoring.nixosModules.grafana-contract
+        storage-class-contract
       ];
       options.homelab.nfs-provisioner = {
         enable = lib.mkEnableOption "the NFS volume provisioner" // {
@@ -114,6 +118,7 @@
         };
       };
       config = lib.mkIf cfg.enable {
+        homelab.storage-class.defaultProvidedBy = lib.optional cfg.defaultClass "nfs-provisioner";
         homelab.cluster.images = [ image ];
         homelab.cluster.manifests = {
           # The namespace in the same manifest as the chart: k3s applies manifests in the order of their names and the next

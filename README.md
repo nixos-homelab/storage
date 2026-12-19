@@ -50,8 +50,13 @@ Importing a module turns its workload on; `homelab.<name>.enable = false` turns 
 - **redis-contract**: `homelab.redis.databases` (entries with `enable` and `index`) and the read-only
   `homelab.redis.present`, without the module that runs Redis.
 - **local-path**: a PersistentVolume provisioner that makes volumes as
-  directories on the node.
+  directories on the node. It imports `storage-class-contract`.
 - **nfs-provisioner**: a dynamic PersistentVolume provisioner backed by
-  an NFS export.
+  an NFS export. It imports `storage-class-contract`.
+- **storage-class-contract**: which provisioner is the default
+  StorageClass, without the modules that run them. Each provisioner that
+  is on and has `defaultClass` set adds its name, `homelab.storage-class.default`
+  reads it (null where there is none), and the evaluation fails where
+  more than one does: set `defaultClass = false` on all but one.
 - **smb**: Samba file sharing, with per-user passwords set up through
   `setup-secrets`.

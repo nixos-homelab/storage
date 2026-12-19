@@ -209,6 +209,7 @@
                   nfs-provisioner = [ "homelab.nfs-provisioner" ];
                   postgresql = [ "homelab.postgresql" ];
                   redis = [ "homelab.redis" ];
+                  storage-class = [ "homelab.storage-class" ];
                   smb = [ "homelab.smb" ];
                 };
               };

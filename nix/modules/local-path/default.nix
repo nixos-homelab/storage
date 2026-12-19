@@ -1,4 +1,7 @@
-{ inputs, ... }:
+{ config, inputs, ... }:
+let
+  inherit (config.homelab.features) storage-class-contract;
+in
 {
   homelab.features.local-path =
     {
@@ -43,6 +46,7 @@
       imports = [
         inputs.homelab-monitoring.nixosModules.alloy-contract
         inputs.homelab-monitoring.nixosModules.grafana-contract
+        storage-class-contract
       ];
       options.homelab.local-path = {
         enable = lib.mkEnableOption "the local volume provisioner, volumes as directories on the node" // {
@@ -71,17 +75,7 @@
         };
       };
       config = lib.mkIf cfg.enable {
-        assertions = [
-          {
-            assertion =
-              !(
-                cfg.defaultClass
-                && config.homelab.nfs-provisioner.enable
-                && config.homelab.nfs-provisioner.defaultClass
-              );
-            message = "homelab.local-path and homelab.nfs-provisioner are both the default StorageClass; set defaultClass = false on one.";
-          }
-        ];
+        homelab.storage-class.defaultProvidedBy = lib.optional cfg.defaultClass "local-path";
         systemd.tmpfiles.rules = [ "d ${cfg.path} 0755 root root -" ];
         homelab.cluster.images = [
           image
