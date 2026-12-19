@@ -1,7 +1,7 @@
 # The storage modules on one node with k3s' bundled network (no networking modules), as the manifests check configures
 # them, under the NixOS test driver. The node serves the NFS export nfs-provisioner mounts, as the NAS does
 {
-  self,
+  features,
   inputs,
   pkgs,
 }:
@@ -12,7 +12,7 @@ pkgs.testers.runNixOSTest {
     {
       imports =
         lib.attrValues inputs.homelab-shared.nixosModules
-        ++ lib.attrValues self.nixosModules
+        ++ features
         ++ [
           inputs.homelab-shared.lib.checks.fixture
           ./config.nix

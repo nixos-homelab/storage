@@ -4,6 +4,7 @@
     systems.url = "github:nix-systems/default-linux";
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     flake-parts.url = "github:hercules-ci/flake-parts";
+    import-tree.url = "github:denful/import-tree";
     kube-generators.url = "github:farcaller/nix-kube-generators";
     setup-secrets = {
       url = "github:andsens/nixos-setup-secrets";
@@ -47,31 +48,21 @@
     }@inputs:
     flake-parts.lib.mkFlake { inherit inputs; } (
       {
-        flake-parts-lib,
+        config,
         self,
         inputs,
         lib,
         ...
       }:
       let
-        inherit (flake-parts-lib) importApply;
+        features = lib.attrValues config.homelab.features;
       in
       {
+        imports = [
+          ./nix/features.nix
+          (inputs.import-tree ./nix/modules)
+        ];
         systems = import systems;
-        flake = {
-          lib = {
-            importsApply = map (path: importApply path { inherit self inputs; });
-          };
-          nixosModules = {
-            local-path = importApply ./nix/modules/local-path { inherit self inputs; };
-            nfs-provisioner = importApply ./nix/modules/nfs-provisioner { inherit self inputs; };
-            postgresql = importApply ./nix/modules/postgresql { inherit self inputs; };
-            postgresql-contract = importApply ./nix/modules/postgresql/contract.nix { inherit self inputs; };
-            redis = importApply ./nix/modules/redis { inherit self inputs; };
-            redis-contract = importApply ./nix/modules/redis/contract.nix { inherit self inputs; };
-            smb = importApply ./nix/modules/smb { inherit self inputs; };
-          };
-        };
         perSystem =
           {
             config,
@@ -97,7 +88,7 @@
                 (inputs.nixpkgs.lib.nixosSystem {
                   modules =
                     lib.attrValues inputs.homelab-shared.nixosModules
-                    ++ lib.attrValues self.nixosModules
+                    ++ features
                     ++ [
                       inputs.homelab-monitoring.nixosModules.alloy
                       inputs.homelab-monitoring.nixosModules.grafana
@@ -115,7 +106,7 @@
             };
             checks.manifests = inputs.homelab-shared.lib.checks.manifests {
               inherit pkgs;
-              modules = lib.attrValues self.nixosModules ++ [
+              modules = features ++ [
                 inputs.homelab-monitoring.nixosModules.alloy
                 ./nix/tests/config.nix
                 {
@@ -140,7 +131,7 @@
                   (inputs.nixpkgs.lib.nixosSystem {
                     modules =
                       lib.attrValues (lib.removeAttrs inputs.homelab-shared.nixosModules [ "homepage" ])
-                      ++ lib.attrValues self.nixosModules
+                      ++ features
                       ++ map (p: inputs.homelab-monitoring.nixosModules."${p}-contract") [
                         "alloy"
                         "grafana"
@@ -186,12 +177,14 @@
             # The parsers of this flake's workloads on their examples, through the pinned Alloy and Loki
             checks.logs = inputs.homelab-monitoring.lib.logs.check {
               inherit pkgs;
-              modules = lib.attrValues self.nixosModules ++ [ ./nix/tests/config.nix ];
+              modules = features ++ [ ./nix/tests/config.nix ];
             };
             # The VM tests, under the NixOS test driver (needs KVM): `nix build .#nixosTests.<name>`. They stay out of the
             # checks, so a plain `nix flake check` takes minutes; CI runs both
             # nfs-provisioner and postgresql on one node on k3s' bundled network
-            legacyPackages.nixosTests.storage = import ./nix/tests/storage.nix { inherit self inputs pkgs; };
+            legacyPackages.nixosTests.storage = import ./nix/tests/storage.nix {
+              inherit features inputs pkgs;
+            };
             # That the VM tests evaluate, without building or running them
             checks.nixos-tests = pkgs.writeText "nixos-tests" (
               lib.concatMapStringsSep "\n" (test: builtins.unsafeDiscardOutputDependency test.drvPath) (
@@ -201,7 +194,7 @@
             packages = {
               options-docs = inputs.docs.lib.docs.options {
                 inherit pkgs;
-                modules = lib.attrValues self.nixosModules;
+                modules = features;
                 repoPath = toString self;
                 repoLinkPrefix = "https://github.com/nixos-homelab/storage/blob/main";
                 prefixGroups = {

@@ -35,11 +35,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796801812,
-        "narHash": "sha256-5HkOWIlWT+6VPoSlSUopMTnLyOcSZ4jr43ja6K0sQ/E=",
+        "lastModified": 1797698034,
+        "narHash": "sha256-kZljHTmfPRAs0ysXXZ8/73lXVhVVQ1ZP+mxjOS5RFmI=",
         "owner": "andsens",
         "repo": "nix-docs",
-        "rev": "1c85646d574401064ec46b056ce9938e76e69dc5",
+        "rev": "af00242ce2c5f1fd6b5801367940c1a1f15e4fe7",
         "type": "github"
       },
       "original": {
@@ -252,11 +252,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797690335,
-        "narHash": "sha256-SOnJZ9ZkPC010fzUMmHF9zC6XDI0A413t+JwBue8XiY=",
+        "lastModified": 1797704603,
+        "narHash": "sha256-afTNkgDXcRjQtxfgUtc2G/4rGen8jJ698hODv3L0nEI=",
         "owner": "nixos-homelab",
         "repo": "monitoring",
-        "rev": "de013cb8b65eccf874fa533d16c366d9dd71eae3",
+        "rev": "60d85902f5e1574b44a47a13c2e03548eb6566f6",
         "type": "github"
       },
       "original": {
@@ -290,11 +290,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797691166,
-        "narHash": "sha256-gsAbYjQE1Yr+gZmWp6u3HFKzisTjyQxluJnv6gnz6Xc=",
+        "lastModified": 1797704608,
+        "narHash": "sha256-tsgInWg3Kz3Po4TQTbZurmpoxRXGurC29uTtjeRg27c=",
         "owner": "nixos-homelab",
         "repo": "shared",
-        "rev": "d3225c5944f1f558beb224e5eb66f2585a27d953",
+        "rev": "c122cd04919765ccdd658c4cc50e7a2825b32b13",
         "type": "github"
       },
       "original": {
@@ -314,6 +314,21 @@
       },
       "original": {
         "owner": "vic",
+        "repo": "import-tree",
+        "type": "github"
+      }
+    },
+    "import-tree_2": {
+      "locked": {
+        "lastModified": 1788467110,
+        "narHash": "sha256-ljEMTXP/rH0tOvDzc9gzwww6KcHRPRnEHzd9lK48V7s=",
+        "owner": "denful",
+        "repo": "import-tree",
+        "rev": "eb1b52eaecc57f7c136d07ae8a93e724dfecac46",
+        "type": "github"
+      },
+      "original": {
+        "owner": "denful",
         "repo": "import-tree",
         "type": "github"
       }
@@ -472,6 +487,7 @@
         "flake-parts": "flake-parts",
         "homelab-monitoring": "homelab-monitoring",
         "homelab-shared": "homelab-shared",
+        "import-tree": "import-tree_2",
         "kube-generators": "kube-generators_2",
         "nixpkgs": "nixpkgs",
         "setup-secrets": "setup-secrets",
