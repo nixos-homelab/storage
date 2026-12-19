@@ -8,15 +8,16 @@
 let
   ccfg = config.homelab.cluster;
   cfg = config.homelab.postgresql;
+  databases = lib.filterAttrs (_serviceName: spec: spec.enable) cfg.databases;
   hllib = inputs.homelab-shared.lib;
   # Databases of one consumer share a username
   usernames = lib.unique (
-    [ "postgres" ] ++ lib.mapAttrsToList (_serviceName: spec: spec.username) cfg.databases
+    [ "postgres" ] ++ lib.mapAttrsToList (_serviceName: spec: spec.username) databases
   );
   usernamesByNamespace = lib.mapAttrs (
     _namespace: specs: lib.unique (map (spec: spec.username) specs)
-  ) (lib.groupBy (spec: spec.namespace) (lib.attrValues cfg.databases));
-  dbBackups = lib.filterAttrs (_serviceName: spec: spec.backup.enable) cfg.databases;
+  ) (lib.groupBy (spec: spec.namespace) (lib.attrValues databases));
+  dbBackups = lib.filterAttrs (_serviceName: spec: spec.backup.enable) databases;
   passwordSource = username: "POSTGRESQL_PASSWORD_${lib.toUpper username}";
   passwordRef = username: {
     valueFrom.secretKeyRef = {
@@ -79,54 +80,11 @@ in
   options.homelab.postgresql = {
     enable = lib.mkEnableOption "PostgreSQL";
     debug = lib.mkEnableOption "debug mode";
-    databases = lib.mkOption {
-      description = "Databases to create and backup, indexed by serviceName";
-      type = lib.types.attrsOf (
-        lib.types.submodule (
-          { name, ... }@module:
-          {
-            options = {
-              dbName = lib.mkOption {
-                description = "Name of the database";
-                type = lib.types.nullOr lib.types.str;
-                defaultText = "`<serviceName>`";
-                default = name;
-              };
-              username = lib.mkOption {
-                description = "Database username";
-                type = lib.types.nullOr lib.types.str;
-                defaultText = "`<dbName>`";
-                default = module.config.dbName;
-              };
-              namespace = lib.mkOption {
-                description = "Namespace of the consumer, which gets the password of `username` as the Secret `postgresql-password`. Databases in one namespace share their username";
-                type = lib.types.str;
-                defaultText = "`<serviceName>`";
-                default = name;
-              };
-              backup = {
-                enable = lib.mkEnableOption "backup of the database";
-              };
-              setupCommands = lib.mkOption {
-                description = "Commands to run as a superuser in the database right after it has been created";
-                type = lib.types.listOf lib.types.str;
-                default = [ ];
-              };
-            };
-          }
-        )
-      );
-    };
     startupSql = lib.mkOption {
       description = "SQL the postStart hook runs as postgres on every start, after it sets the password of postgres. Each statement ends in `;` (or `\\gexec`): psql runs them as one script with ON_ERROR_STOP.";
       type = lib.types.lines;
       default = "";
       internal = true;
-    };
-    extraSettings = lib.mkOption {
-      description = "Additional postgresql.conf settings";
-      type = lib.types.lines;
-      default = "";
     };
     image.entrypoint = lib.mkOption {
       description = "The docker-entrypoint to install";
@@ -138,14 +96,9 @@ in
       };
       defaultText = "The entrypoint from the official image";
     };
-    image.package = lib.mkPackageOption pkgs "postgresql_18" { };
-    image.extensions = lib.mkOption {
-      description = "List of postgresql extensions to include in the image";
-      type = lib.types.listOf lib.types.str;
-      default = [ ];
-    };
   };
   imports = [
+    self.nixosModules.postgresql-contract
     inputs.setup-secrets.nixosModules.default
   ]
   ++ self.lib.importsApply [
@@ -155,6 +108,7 @@ in
     ./metrics.nix
   ];
   config = lib.mkIf cfg.enable {
+    homelab.postgresql.providedBy = [ "postgresql" ];
     homelab.cluster.images = [ image ];
     # A password is generated only when its Secret is missing, never when the API call fails
     setup-secrets.sources = lib.listToAttrs (
@@ -195,7 +149,7 @@ in
             setKubeSecret ${spec.namespace} postgresql-password password "''${${passwordSource spec.username}:?}"
           '';
         }
-      ) cfg.databases
+      ) databases
     );
     assertions = lib.mapAttrsToList (namespace: names: {
       assertion = lib.length names == 1;
@@ -205,21 +159,22 @@ in
       _serviceName: spec: "/${spec.dbName}.pgdump"
     ) dbBackups;
 
-    # A workload named after a database waits until it can log in to it and the other databases of its namespace.
-    # Started before postgresql is up or before the jobs made the databases, it crash-loops into a back-off that
-    # outlasts both
+    # A workload named after a database may connect to postgresql, and waits until it can log in to it and the other
+    # databases of its namespace. Started before postgresql is up or before the jobs made the databases, it crash-loops
+    # into a back-off that outlasts both
     homelab.kubernetes.submodules.defaults = [
       {
         name = "workload";
         default =
           { name, ... }:
           let
-            spec = cfg.databases.${name};
+            spec = databases.${name};
             dbNames = lib.mapAttrsToList (_serviceName: other: other.dbName) (
-              lib.filterAttrs (_serviceName: other: other.namespace == spec.namespace) cfg.databases
+              lib.filterAttrs (_serviceName: other: other.namespace == spec.namespace) databases
             );
           in
-          lib.mkIf (cfg.databases ? ${name}) {
+          lib.mkIf (databases ? ${name}) {
+            submodule.args.allowEgress = [ "postgresql" ];
             kubernetes.resources.deployments.${name}.spec.template.spec.initContainers.wait-for-postgresql = {
               image = "${image.buildArgs.name}:${image.imageTag}";
               imagePullPolicy = "Never";
@@ -355,7 +310,7 @@ in
             };
             config.kubernetes.resources.jobs.${jobName}.spec.template.spec.restartPolicy = "OnFailure";
           }
-        ) cfg.databases
+        ) databases
         // lib.mapAttrs' (
           _serviceName: spec:
           let

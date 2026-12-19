@@ -66,7 +66,9 @@
             local-path = importApply ./nix/modules/local-path { inherit self inputs; };
             nfs-provisioner = importApply ./nix/modules/nfs-provisioner { inherit self inputs; };
             postgresql = importApply ./nix/modules/postgresql { inherit self inputs; };
+            postgresql-contract = importApply ./nix/modules/postgresql/contract.nix { inherit self inputs; };
             redis = importApply ./nix/modules/redis { inherit self inputs; };
+            redis-contract = importApply ./nix/modules/redis/contract.nix { inherit self inputs; };
             smb = importApply ./nix/modules/smb { inherit self inputs; };
           };
         };

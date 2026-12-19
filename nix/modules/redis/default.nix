@@ -11,7 +11,10 @@ let
 in
 {
   key = "${toString __curPos.file}#modules.nixos.redis";
-  imports = self.lib.importsApply [
+  imports = [
+    self.nixosModules.redis-contract
+  ]
+  ++ self.lib.importsApply [
     ./grafana.nix
     ./alerts.nix
     ./logs.nix
@@ -19,10 +22,6 @@ in
   ];
   options.homelab.redis = {
     enable = lib.mkEnableOption "Redis";
-    databases = lib.mkOption {
-      description = "A map of symbolic names to redis db indices. Overlaps will cause an assertion failure.";
-      type = lib.types.attrsOf lib.types.str;
-    };
   };
   config = lib.mkIf cfg.enable {
     assertions = with builtins; [
@@ -57,8 +56,19 @@ in
         }
       )
     ];
+    homelab.redis.providedBy = [ "redis" ];
     homelab.cluster.images = [ image ];
     homelab.cluster.backup.volumes.redis.redis = [ "/dump.rdb" ];
+    homelab.kubernetes.submodules.defaults = [
+      {
+        name = "workload";
+        default =
+          { name, ... }:
+          lib.mkIf (cfg.databases ? ${name}) {
+            submodule.args.allowEgress = [ "redis" ];
+          };
+      }
+    ];
     homelab.kubernetes.submodules.instances.redis = {
       submodule = "workload";
       args = {

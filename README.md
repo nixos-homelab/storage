@@ -36,9 +36,20 @@ For the full list of module options, see [the documentation](https://nixos-homel
 ## Modules
 
 - **postgresql**: a shared PostgreSQL instance with declarative database
-  creation and backups.
+  creation and backups. It imports `postgresql-contract`, creates the
+  enabled databases, and lets the workload named after one wait for its
+  databases and connect to PostgreSQL.
+- **postgresql-contract**: the options other modules write and read
+  without the module that runs PostgreSQL: `homelab.postgresql.databases`
+  (each entry with `enable`, true by default), `extraSettings`,
+  `image.package`, `image.extensions`, and the read-only
+  `homelab.postgresql.present`.
 - **redis**: a shared Redis instance with a database-index registry, to
-  keep workloads from colliding on the same DB number.
+  keep workloads from colliding on the same DB number. It imports
+  `redis-contract` and lets the workload named after an entry connect to
+  Redis.
+- **redis-contract**: `homelab.redis.databases` and the read-only
+  `homelab.redis.present`, without the module that runs Redis.
 - **nfs-provisioner**: a dynamic PersistentVolume provisioner backed by
   an NFS export.
 - **smb**: Samba file sharing, with per-user passwords set up through
