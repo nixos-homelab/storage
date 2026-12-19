@@ -20,8 +20,22 @@
       readOnly = true;
     };
     databases = lib.mkOption {
-      description = "A map of symbolic names to redis db indices. Overlaps will cause an assertion failure. Where Redis runs, the workload named after an entry may connect to it";
-      type = lib.types.attrsOf lib.types.str;
+      description = "Redis databases, indexed by serviceName. Where Redis runs, the workload named after an enabled entry may connect to it";
+      type = lib.types.attrsOf (
+        lib.types.submodule {
+          options = {
+            enable = lib.mkOption {
+              description = "Whether the database is in use";
+              type = lib.types.bool;
+              default = true;
+            };
+            index = lib.mkOption {
+              description = "Index of the database. Enabled entries must not share one";
+              type = lib.types.ints.between 0 15;
+            };
+          };
+        }
+      );
       default = { };
     };
   };

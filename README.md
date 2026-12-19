@@ -48,7 +48,7 @@ For the full list of module options, see [the documentation](https://nixos-homel
   keep workloads from colliding on the same DB number. It imports
   `redis-contract` and lets the workload named after an entry connect to
   Redis.
-- **redis-contract**: `homelab.redis.databases` and the read-only
+- **redis-contract**: `homelab.redis.databases` (entries with `enable` and `index`) and the read-only
   `homelab.redis.present`, without the module that runs Redis.
 - **nfs-provisioner**: a dynamic PersistentVolume provisioner backed by
   an NFS export.

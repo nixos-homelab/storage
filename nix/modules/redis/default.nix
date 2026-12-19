@@ -7,6 +7,7 @@
 }:
 let
   cfg = config.homelab.redis;
+  databases = lib.filterAttrs (_serviceName: spec: spec.enable) cfg.databases;
   image = (inputs.homelab-shared.lib.images.pinned pkgs ./Dockerfile).redis;
 in
 {
@@ -24,33 +25,19 @@ in
     enable = lib.mkEnableOption "Redis";
   };
   config = lib.mkIf cfg.enable {
-    assertions = with builtins; [
+    assertions = [
       (
         let
-          overlaps = lib.filterAttrs (_idx: names: length names > 1) (
-            lib.zipAttrs (lib.mapAttrsToList (name: value: { ${value} = name; }) cfg.databases)
+          overlaps = lib.filterAttrs (_index: names: lib.length names > 1) (
+            lib.zipAttrs (lib.mapAttrsToList (name: spec: { ${toString spec.index} = name; }) databases)
           );
         in
         {
-          assertion = length (attrNames overlaps) == 0;
+          assertion = overlaps == { };
           message = ''
             homelab.redis.databases has overlaps in db indices.
             ${lib.join "\n" (
-              lib.mapAttrsToList (idx: names: "The index ${idx} is used by: ${lib.join ", " names}") overlaps
-            )}
-          '';
-        }
-      )
-      (
-        let
-          nonInts = lib.filterAttrs (_name: idx: toString (lib.toIntBase10 idx) != idx) cfg.databases;
-        in
-        {
-          assertion = length (attrNames nonInts) == 0;
-          message = ''
-            homelab.redis.databases contains non-integer strings as db indices.
-            ${lib.join "\n" (
-              lib.mapAttrsToList (name: idx: ''The index "${idx}" used by "${name}" is not valid.'') nonInts
+              lib.mapAttrsToList (index: names: "The index ${index} is used by: ${lib.join ", " names}") overlaps
             )}
           '';
         }
@@ -64,7 +51,7 @@ in
         name = "workload";
         default =
           { name, ... }:
-          lib.mkIf (cfg.databases ? ${name}) {
+          lib.mkIf (databases ? ${name}) {
             submodule.args.allowEgress = [ "redis" ];
           };
       }
