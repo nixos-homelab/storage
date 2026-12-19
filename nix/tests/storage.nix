@@ -27,6 +27,8 @@ pkgs.testers.runNixOSTest {
         "d /var/lib/k3s 0700 root root -"
         "d /srv/nfs 0750 900 900 -"
       ];
+      # Samba is none of what the test checks
+      homelab.smb.enable = false;
       # The pods run as the owner of the volumes nfs-provisioner makes, as on the NAS
       homelab.nfs-provisioner.mountpointOwnership = {
         uid = 900;

@@ -22,7 +22,9 @@ in
         inputs.homelab-monitoring.nixosModules.grafana-contract
       ];
       options.homelab.redis = {
-        enable = lib.mkEnableOption "Redis";
+        enable = lib.mkEnableOption "Redis" // {
+          default = true;
+        };
       };
       config = lib.mkIf cfg.enable {
         assertions = [

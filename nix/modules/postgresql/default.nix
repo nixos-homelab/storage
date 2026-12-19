@@ -82,7 +82,9 @@ in
     in
     {
       options.homelab.postgresql = {
-        enable = lib.mkEnableOption "PostgreSQL";
+        enable = lib.mkEnableOption "PostgreSQL" // {
+          default = true;
+        };
         debug = lib.mkEnableOption "debug mode";
         startupSql = lib.mkOption {
           description = "SQL the postStart hook runs as postgres on every start, after it sets the password of postgres. Each statement ends in `;` (or `\\gexec`): psql runs them as one script with ON_ERROR_STOP.";

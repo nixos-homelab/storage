@@ -143,7 +143,6 @@
                         inputs.homelab-shared.lib.checks.fixture
                         { nixpkgs.hostPlatform = pkgs.stdenv.hostPlatform.system; }
                         ./nix/tests/config.nix
-                        { homelab.smb.enable = true; }
                       ];
                   })
                   config

@@ -2,17 +2,10 @@
 # databases of one consumer (the second with a hyphen in its name, the first backed up), redis
 {
   homelab = {
-    nfs-provisioner = {
-      enable = true;
-      path = "/srv/nfs";
-    };
+    nfs-provisioner.path = "/srv/nfs";
     # Beside it, not the default
-    local-path = {
-      enable = true;
-      defaultClass = false;
-    };
+    local-path.defaultClass = false;
     postgresql = {
-      enable = true;
       # Two databases of one consumer, the second with a hyphen in its name
       databases = {
         myapp.backup.enable = true;
@@ -21,10 +14,6 @@
           username = "myapp";
         };
       };
-    };
-    redis = {
-      enable = true;
-      databases = { };
     };
   };
 }

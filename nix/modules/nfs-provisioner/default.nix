@@ -43,7 +43,9 @@
         inputs.homelab-monitoring.nixosModules.grafana-contract
       ];
       options.homelab.nfs-provisioner = {
-        enable = lib.mkEnableOption "the NFS volume provisioner";
+        enable = lib.mkEnableOption "the NFS volume provisioner" // {
+          default = true;
+        };
         server = lib.mkOption {
           description = "NFS server to use as persistent data store";
           type = lib.types.str;

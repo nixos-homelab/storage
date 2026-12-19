@@ -45,7 +45,9 @@
         inputs.homelab-monitoring.nixosModules.grafana-contract
       ];
       options.homelab.local-path = {
-        enable = lib.mkEnableOption "the local volume provisioner, volumes as directories on the node";
+        enable = lib.mkEnableOption "the local volume provisioner, volumes as directories on the node" // {
+          default = true;
+        };
         path = lib.mkOption {
           description = "Directory on the node the volumes are created in";
           type = lib.types.str;

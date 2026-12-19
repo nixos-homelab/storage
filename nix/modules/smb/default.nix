@@ -13,7 +13,9 @@
     in
     {
       options.homelab.smb = {
-        enable = lib.mkEnableOption "default Samba filesharing configuration";
+        enable = lib.mkEnableOption "default Samba filesharing configuration" // {
+          default = true;
+        };
       };
       imports = [ inputs.setup-secrets.nixosModules.default ];
       config = lib.mkIf cfg.enable {

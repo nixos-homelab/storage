@@ -26,12 +26,11 @@ For the full list of module options, see [the documentation](https://nixos-homel
 { inputs, ... }:
 {
   imports = [ inputs.homelab-storage.nixosModules.postgresql ];
-  config.homelab.postgresql = {
-    enable = true;
-    databases.myapp.backup.enable = true;
-  };
+  config.homelab.postgresql.databases.myapp.backup.enable = true;
 }
 ```
+
+Importing a module turns its workload on; `homelab.<name>.enable = false` turns it off.
 
 ## Modules
 
