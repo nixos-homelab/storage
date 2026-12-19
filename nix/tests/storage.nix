@@ -47,7 +47,9 @@ pkgs.testers.runNixOSTest {
       };
       environment.systemPackages = [ config.setup-secrets.script ];
       # The consumer's namespace, which its own module would make
-      homelab.cluster.manifests.myapp.content = inputs.homelab-shared.lib.k8s.createNamespace { namespace = "myapp"; };
+      homelab.cluster.manifests.myapp.content = inputs.homelab-shared.lib.k8s.createNamespace {
+        namespace = "myapp";
+      };
       # The node mounts its own export through the FQDN nfs-provisioner defaults to, which points at loopback
       networking.hosts."127.0.0.2" = [ "node.${config.homelab.workloads.domain}" ];
       services.nfs.server = {

@@ -187,7 +187,12 @@
             # checks, so a plain `nix flake check` takes minutes; CI runs both
             # nfs-provisioner and postgresql on one node on k3s' bundled network
             legacyPackages.nixosTests.storage = import ./nix/tests/storage.nix {
-              inherit features inputs pkgs shared;
+              inherit
+                features
+                inputs
+                pkgs
+                shared
+                ;
             };
             # That the VM tests evaluate, without building or running them
             checks.nixos-tests = pkgs.writeText "nixos-tests" (
