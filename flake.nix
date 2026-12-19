@@ -20,6 +20,7 @@
       inputs.setup-secrets.follows = "setup-secrets";
       inputs.kube-generators.follows = "kube-generators";
       inputs.homelab-monitoring.follows = "homelab-monitoring";
+      inputs.import-tree.follows = "import-tree";
     };
     homelab-monitoring = {
       url = "github:nixos-homelab/monitoring";
@@ -31,6 +32,7 @@
       inputs.homelab-shared.follows = "homelab-shared";
       inputs.homelab-storage.follows = "";
       inputs.docs.follows = "docs";
+      inputs.import-tree.follows = "import-tree";
     };
     docs = {
       url = "github:andsens/nix-docs";
@@ -70,6 +72,15 @@
             lib,
             ...
           }:
+          let
+            # k3s for the fixture, and cert-manager for the issuers it sets up, which no workload of this flake uses
+            # Dead once the fixture of shared no longer sets the issuers of cert-manager
+            shared = [
+              inputs.homelab-shared.nixosModules.k3s
+              inputs.homelab-shared.nixosModules.cert-manager
+              { homelab.cert-manager.enable = false; }
+            ];
+          in
           {
             # One lock node per homelab repo
             checks.flake-lock = inputs.homelab-shared.lib.checks.flakeLock {
@@ -87,7 +98,7 @@
               config =
                 (inputs.nixpkgs.lib.nixosSystem {
                   modules =
-                    lib.attrValues inputs.homelab-shared.nixosModules
+                    shared
                     ++ features
                     ++ [
                       inputs.homelab-monitoring.nixosModules.alloy
@@ -130,7 +141,7 @@
                 inherit
                   (inputs.nixpkgs.lib.nixosSystem {
                     modules =
-                      lib.attrValues (lib.removeAttrs inputs.homelab-shared.nixosModules [ "homepage" ])
+                      shared
                       ++ features
                       ++ map (p: inputs.homelab-monitoring.nixosModules."${p}-contract") [
                         "alloy"
@@ -173,16 +184,24 @@
                   fi
                   touch $out
                 '';
-            # The parsers of this flake's workloads on their examples, through the pinned Alloy and Loki
+            # The parsers of this flake's workloads on their examples, through the pinned Alloy and Loki. Its machine has
+            # every module of shared, whose workloads this flake's parsers have nothing to do with
+            # Dead once lib.logs.check of monitoring imports only the features of shared it needs: the two lines below
             checks.logs = inputs.homelab-monitoring.lib.logs.check {
               inherit pkgs;
-              modules = features ++ [ ./nix/tests/config.nix ];
+              modules = features ++ [
+                ./nix/tests/config.nix
+                {
+                  homelab.cert-manager.enable = false;
+                  homelab.k8sss.enable = false;
+                }
+              ];
             };
             # The VM tests, under the NixOS test driver (needs KVM): `nix build .#nixosTests.<name>`. They stay out of the
             # checks, so a plain `nix flake check` takes minutes; CI runs both
             # nfs-provisioner and postgresql on one node on k3s' bundled network
             legacyPackages.nixosTests.storage = import ./nix/tests/storage.nix {
-              inherit features inputs pkgs;
+              inherit features inputs pkgs shared;
             };
             # That the VM tests evaluate, without building or running them
             checks.nixos-tests = pkgs.writeText "nixos-tests" (

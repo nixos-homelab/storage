@@ -4,6 +4,7 @@
   features,
   inputs,
   pkgs,
+  shared,
 }:
 pkgs.testers.runNixOSTest {
   name = "storage";
@@ -11,7 +12,7 @@ pkgs.testers.runNixOSTest {
     { config, lib, ... }:
     {
       imports =
-        lib.attrValues inputs.homelab-shared.nixosModules
+        shared
         ++ features
         ++ [
           inputs.homelab-shared.lib.checks.fixture
