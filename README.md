@@ -50,6 +50,8 @@ For the full list of module options, see [the documentation](https://nixos-homel
   Redis.
 - **redis-contract**: `homelab.redis.databases` (entries with `enable` and `index`) and the read-only
   `homelab.redis.present`, without the module that runs Redis.
+- **local-path**: a PersistentVolume provisioner that makes volumes as
+  directories on the node.
 - **nfs-provisioner**: a dynamic PersistentVolume provisioner backed by
   an NFS export.
 - **smb**: Samba file sharing, with per-user passwords set up through
