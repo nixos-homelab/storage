@@ -15,12 +15,12 @@ let
   };
 in
 {
-  imports = [ inputs.homelab-monitoring.nixosModules.alloy ];
+  imports = [ inputs.homelab-monitoring.nixosModules.alloy-contract ];
   options.homelab.redis.metrics.enable = lib.mkOption {
     description = "Whether Alloy scrapes Redis's metrics, and runs its exporter sidecar.";
     type = lib.types.bool;
-    default = config.homelab.alloy.enable;
-    defaultText = lib.literalExpression "config.homelab.alloy.enable";
+    default = config.homelab.alloy.present;
+    defaultText = lib.literalExpression "config.homelab.alloy.present";
   };
   config = lib.mkIf (cfg.enable && cfg.metrics.enable) (
     lib.mkMerge [
@@ -29,7 +29,7 @@ in
           podPort = port;
         };
       }
-      (lib.mkIf config.homelab.alloy.enable {
+      (lib.mkIf config.homelab.alloy.present {
         homelab.cluster.images = [ image ];
         homelab.kubernetes.submodules.instances.redis.config.kubernetes.resources = {
           services.redis.spec.ports.metrics.port = port;

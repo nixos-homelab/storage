@@ -6,7 +6,7 @@
   ...
 }:
 {
-  imports = [ inputs.homelab-monitoring.nixosModules.alloy ];
+  imports = [ inputs.homelab-monitoring.nixosModules.alloy-contract ];
   config = lib.mkIf config.homelab.local-path.enable {
     homelab.alloy.logs.pods.local-path-provisioner = {
       namespace = "local-path";

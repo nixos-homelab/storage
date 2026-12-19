@@ -12,7 +12,7 @@ let
   stripPrefix = "{{ regexReplaceAll `(?m)^${prefix}` .Value \"\" }}";
 in
 {
-  imports = [ inputs.homelab-monitoring.nixosModules.alloy ];
+  imports = [ inputs.homelab-monitoring.nixosModules.alloy-contract ];
   config = lib.mkIf config.homelab.postgresql.enable {
     homelab.alloy.logs = {
       formats.postgresql = {

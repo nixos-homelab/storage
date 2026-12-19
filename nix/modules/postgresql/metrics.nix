@@ -16,12 +16,12 @@ let
   };
 in
 {
-  imports = [ inputs.homelab-monitoring.nixosModules.alloy ];
+  imports = [ inputs.homelab-monitoring.nixosModules.alloy-contract ];
   options.homelab.postgresql.metrics.enable = lib.mkOption {
     description = "Whether Alloy scrapes PostgreSQL's metrics, and runs its exporter sidecar.";
     type = lib.types.bool;
-    default = config.homelab.alloy.enable;
-    defaultText = lib.literalExpression "config.homelab.alloy.enable";
+    default = config.homelab.alloy.present;
+    defaultText = lib.literalExpression "config.homelab.alloy.present";
   };
   config = lib.mkIf (cfg.enable && cfg.metrics.enable) (
     lib.mkMerge [
@@ -34,7 +34,7 @@ in
           }
         ];
       }
-      (lib.mkIf config.homelab.alloy.enable {
+      (lib.mkIf config.homelab.alloy.present {
         homelab.cluster.images = [ image ];
         homelab.postgresql.startupSql = ''
           SELECT 'CREATE ROLE ${role} LOGIN' WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = '${role}')\gexec

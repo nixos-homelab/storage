@@ -6,17 +6,20 @@ let
   cfg = config.homelab.redis;
 in
 {
-  imports = [ inputs.homelab-monitoring.nixosModules.grafana ];
+  imports = [
+    inputs.homelab-monitoring.nixosModules.alloy-contract
+    inputs.homelab-monitoring.nixosModules.grafana-contract
+  ];
   options.homelab.redis.alerts.enable = lib.mkOption {
     description = "Whether Grafana alerts on Redis being down.";
     type = lib.types.bool;
     default =
-      cfg.enable
-      && cfg.metrics.enable
-      && config.homelab.alloy.enable
+      config.homelab.redis.enable
+      && config.homelab.redis.metrics.enable
+      && config.homelab.alloy.present
       && config.homelab.grafana.alerting.enable;
     defaultText = lib.literalExpression ''
-      config.homelab.redis.enable && config.homelab.redis.metrics.enable && config.homelab.alloy.enable
+      config.homelab.redis.enable && config.homelab.redis.metrics.enable && config.homelab.alloy.present
       && config.homelab.grafana.alerting.enable
     '';
   };

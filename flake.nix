@@ -97,6 +97,7 @@
                     lib.attrValues inputs.homelab-shared.nixosModules
                     ++ lib.attrValues self.nixosModules
                     ++ [
+                      inputs.homelab-monitoring.nixosModules.alloy
                       inputs.homelab-monitoring.nixosModules.grafana
                       ./nix/tests/config.nix
                     ]
@@ -113,6 +114,7 @@
             checks.manifests = inputs.homelab-shared.lib.checks.manifests {
               inherit pkgs;
               modules = lib.attrValues self.nixosModules ++ [
+                inputs.homelab-monitoring.nixosModules.alloy
                 ./nix/tests/config.nix
                 {
                   # Evaluates the metrics parts of the modules, off with Alloy

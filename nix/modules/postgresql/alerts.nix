@@ -1,34 +1,34 @@
 # PostgreSQL's alert rules: the server down, and a database dump older than 26 hours (from kube-state-metrics, which
-# knows when each backup CronJob last succeeded). Like grafana.nix it doesn't import homelab-monitoring's Grafana
-# module, which imports this flake's PostgreSQL module: the rules are added only where Grafana's options are declared
+# knows when each backup CronJob last succeeded)
 { inputs, ... }:
 {
   config,
   lib,
-  options,
   ...
 }:
 let
   g = inputs.homelab-monitoring.lib.grafana;
   cfg = config.homelab.postgresql;
-  hasAlerting = options ? homelab && options.homelab ? grafana && options.homelab.grafana ? alerting;
 in
 {
+  imports = [
+    inputs.homelab-monitoring.nixosModules.alloy-contract
+    inputs.homelab-monitoring.nixosModules.grafana-contract
+  ];
   options.homelab.postgresql.alerts.enable = lib.mkOption {
     description = "Whether Grafana alerts on PostgreSQL being down and on its backups.";
     type = lib.types.bool;
     default =
-      hasAlerting
-      && cfg.enable
-      && cfg.metrics.enable
-      && config.homelab.alloy.enable
+      config.homelab.postgresql.enable
+      && config.homelab.postgresql.metrics.enable
+      && config.homelab.alloy.present
       && config.homelab.grafana.alerting.enable;
     defaultText = lib.literalExpression ''
-      config.homelab.postgresql.enable && config.homelab.postgresql.metrics.enable && config.homelab.alloy.enable
-      && config.homelab.grafana.alerting.enable, where homelab-monitoring's Grafana module is imported
+      config.homelab.postgresql.enable && config.homelab.postgresql.metrics.enable && config.homelab.alloy.present
+      && config.homelab.grafana.alerting.enable
     '';
   };
-  config = lib.optionalAttrs hasAlerting {
+  config = {
     homelab.grafana.alerting.groups.postgresql.rules = lib.mkIf cfg.alerts.enable (
       {
         down = g.alert {

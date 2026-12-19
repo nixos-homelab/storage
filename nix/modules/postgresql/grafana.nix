@@ -1,38 +1,35 @@
-# PostgreSQL's row of the Workload dashboard, shown for its namespace. Unlike other modules' grafana.nix this one doesn't
-# import homelab-monitoring's Grafana module: that module imports this flake's PostgreSQL module, so the two would
-# import each other, which makes the module system recurse while it collects the imports (as Alloy's and
-# Grafana's modules did). The rows are added only where Grafana's options are declared
-# Its namespace counts toward the `storage` area of the Home dashboard, whose CPU, memory and traffic graphs sum the
+# PostgreSQL's row of the Workload dashboard, shown for its namespace. Its namespace counts toward the `storage` area of the Home dashboard, whose CPU, memory and traffic graphs sum the
 # containers by area
 { inputs, ... }:
 {
   config,
   lib,
-  options,
   ...
 }:
 let
   g = inputs.homelab-monitoring.lib.grafana;
   cfg = config.homelab.postgresql;
   j = ''namespace="postgresql"'';
-  hasGrafana = options ? homelab && options.homelab ? grafana;
 in
 {
+  imports = [
+    inputs.homelab-monitoring.nixosModules.alloy-contract
+    inputs.homelab-monitoring.nixosModules.grafana-contract
+  ];
   options.homelab.postgresql.grafana.enable = lib.mkOption {
     description = "Whether the Workload dashboard has PostgreSQL's rows.";
     type = lib.types.bool;
     default =
-      hasGrafana
-      && cfg.enable
-      && cfg.metrics.enable
-      && config.homelab.alloy.enable
-      && config.homelab.grafana.enable;
+      config.homelab.postgresql.enable
+      && config.homelab.postgresql.metrics.enable
+      && config.homelab.alloy.present
+      && config.homelab.grafana.present;
     defaultText = lib.literalExpression ''
-      config.homelab.postgresql.enable && config.homelab.postgresql.metrics.enable && config.homelab.alloy.enable
-      && config.homelab.grafana.enable, where homelab-monitoring's Grafana module is imported
+      config.homelab.postgresql.enable && config.homelab.postgresql.metrics.enable && config.homelab.alloy.present
+      && config.homelab.grafana.present
     '';
   };
-  config = lib.optionalAttrs hasGrafana {
+  config = {
     homelab.grafana.home.areas.storage = {
       color = "#a0522d";
       namespaces = lib.mkIf config.homelab.postgresql.enable [ "postgresql" ];

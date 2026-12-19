@@ -3,7 +3,7 @@
 { inputs, ... }:
 { config, lib, ... }:
 {
-  imports = [ inputs.homelab-monitoring.nixosModules.grafana ];
+  imports = [ inputs.homelab-monitoring.nixosModules.grafana-contract ];
   config.homelab.grafana.home.areas.storage.namespaces = lib.mkIf config.homelab.local-path.enable [
     "local-path"
   ];
