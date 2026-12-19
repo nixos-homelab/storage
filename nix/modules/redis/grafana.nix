@@ -14,25 +14,12 @@
       j = ''namespace="redis"'';
     in
     {
-      options.homelab.redis.grafana.enable = lib.mkOption {
-        description = "Whether the Workload dashboard has Redis's rows.";
-        type = lib.types.bool;
-        default =
-          config.homelab.redis.enable
-          && config.homelab.redis.metrics.enable
-          && config.homelab.alloy.present
-          && config.homelab.grafana.present;
-        defaultText = lib.literalExpression ''
-          config.homelab.redis.enable && config.homelab.redis.metrics.enable && config.homelab.alloy.present
-          && config.homelab.grafana.present
-        '';
-      };
       config = {
         homelab.grafana.home.areas.storage = {
           color = "#a0522d";
           namespaces = lib.mkIf config.homelab.redis.enable [ "redis" ];
         };
-        homelab.grafana.drilldown.rows.redis = lib.mkIf cfg.grafana.enable {
+        homelab.grafana.drilldown.rows.redis = lib.mkIf (cfg.enable && cfg.metrics.enable) {
           workload = "redis";
           row = g.row { title = "Redis"; } (
             g.pack [

@@ -8,20 +8,7 @@
       cfg = config.homelab.redis;
     in
     {
-      options.homelab.redis.alerts.enable = lib.mkOption {
-        description = "Whether Grafana alerts on Redis being down.";
-        type = lib.types.bool;
-        default =
-          config.homelab.redis.enable
-          && config.homelab.redis.metrics.enable
-          && config.homelab.alloy.present
-          && config.homelab.grafana.alerting.enable;
-        defaultText = lib.literalExpression ''
-          config.homelab.redis.enable && config.homelab.redis.metrics.enable && config.homelab.alloy.present
-          && config.homelab.grafana.alerting.enable
-        '';
-      };
-      config = lib.mkIf cfg.alerts.enable {
+      config = lib.mkIf (cfg.enable && cfg.metrics.enable) {
         homelab.grafana.alerting.groups.redis.rules.down = g.alert {
           title = "Redis down";
           query = ''min(redis_up{namespace="redis"})'';

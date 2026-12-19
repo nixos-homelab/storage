@@ -13,21 +13,8 @@
       cfg = config.homelab.postgresql;
     in
     {
-      options.homelab.postgresql.alerts.enable = lib.mkOption {
-        description = "Whether Grafana alerts on PostgreSQL being down and on its backups.";
-        type = lib.types.bool;
-        default =
-          config.homelab.postgresql.enable
-          && config.homelab.postgresql.metrics.enable
-          && config.homelab.alloy.present
-          && config.homelab.grafana.alerting.enable;
-        defaultText = lib.literalExpression ''
-          config.homelab.postgresql.enable && config.homelab.postgresql.metrics.enable && config.homelab.alloy.present
-          && config.homelab.grafana.alerting.enable
-        '';
-      };
       config = {
-        homelab.grafana.alerting.groups.postgresql.rules = lib.mkIf cfg.alerts.enable (
+        homelab.grafana.alerting.groups.postgresql.rules = lib.mkIf (cfg.enable && cfg.metrics.enable) (
           {
             down = g.alert {
               title = "PostgreSQL down";

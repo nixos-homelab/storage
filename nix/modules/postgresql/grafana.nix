@@ -14,25 +14,12 @@
       j = ''namespace="postgresql"'';
     in
     {
-      options.homelab.postgresql.grafana.enable = lib.mkOption {
-        description = "Whether the Workload dashboard has PostgreSQL's rows.";
-        type = lib.types.bool;
-        default =
-          config.homelab.postgresql.enable
-          && config.homelab.postgresql.metrics.enable
-          && config.homelab.alloy.present
-          && config.homelab.grafana.present;
-        defaultText = lib.literalExpression ''
-          config.homelab.postgresql.enable && config.homelab.postgresql.metrics.enable && config.homelab.alloy.present
-          && config.homelab.grafana.present
-        '';
-      };
       config = {
         homelab.grafana.home.areas.storage = {
           color = "#a0522d";
           namespaces = lib.mkIf config.homelab.postgresql.enable [ "postgresql" ];
         };
-        homelab.grafana.drilldown.rows.postgresql = lib.mkIf cfg.grafana.enable {
+        homelab.grafana.drilldown.rows.postgresql = lib.mkIf (cfg.enable && cfg.metrics.enable) {
           workload = "postgresql";
           row = g.row { title = "PostgreSQL"; } (
             g.pack [
