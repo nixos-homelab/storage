@@ -89,7 +89,13 @@
             # The PromQL of this flake's alert rules through promtool, with Grafana on to have them
             checks.promql = inputs.homelab-monitoring.lib.alerts.check {
               inherit pkgs;
-              modules = features ++ [ ./nix/tests/config.nix ];
+              inputs = inputs // {
+                homelab-storage = self;
+              };
+              modules = features ++ [
+                ./nix/hosts/nfs-provisioner.nix
+                ./nix/tests/config.nix
+              ];
             };
             # Each workload feature evaluates with k3s and the host module of shared and the host file of its feature, and nothing else
             checks.alone = inputs.homelab-shared.lib.checks.alone {
@@ -121,12 +127,24 @@
             # implementations; PostgreSQL and Redis are this flake's own
             checks.without-providers = inputs.homelab-monitoring.lib.providers.check {
               inherit pkgs;
-              modules = features ++ [ ./nix/tests/config.nix ];
+              inputs = inputs // {
+                homelab-storage = self;
+              };
+              modules = features ++ [
+                ./nix/hosts/nfs-provisioner.nix
+                ./nix/tests/config.nix
+              ];
             };
             # The parsers of this flake's workloads on their examples, through the pinned Alloy and Loki
             checks.logs = inputs.homelab-monitoring.lib.logs.check {
               inherit pkgs;
-              modules = features ++ [ ./nix/tests/config.nix ];
+              inputs = inputs // {
+                homelab-storage = self;
+              };
+              modules = features ++ [
+                ./nix/hosts/nfs-provisioner.nix
+                ./nix/tests/config.nix
+              ];
             };
             # The VM tests, under the NixOS test driver (needs KVM): `nix build .#nixosTests.<name>`. They stay out of the
             # checks, so a plain `nix flake check` takes minutes; CI runs both
