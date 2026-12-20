@@ -89,25 +89,7 @@
             # The PromQL of this flake's alert rules through promtool, with Grafana on to have them
             checks.promql = inputs.homelab-monitoring.lib.alerts.check {
               inherit pkgs;
-              config =
-                (inputs.nixpkgs.lib.nixosSystem {
-                  modules =
-                    shared
-                    ++ features
-                    ++ [
-                      inputs.homelab-monitoring.nixosModules.alloy
-                      inputs.homelab-monitoring.nixosModules.grafana
-                      ./nix/tests/config.nix
-                    ]
-                    ++ [
-                      inputs.homelab-shared.lib.checks.fixture
-                      { nixpkgs.hostPlatform = pkgs.stdenv.hostPlatform.system; }
-                      {
-                        homelab.alloy.enable = true;
-                        homelab.grafana.enable = true;
-                      }
-                    ];
-                }).config;
+              modules = features ++ [ ./nix/tests/config.nix ];
             };
             # Each workload feature evaluates with k3s and the host module of shared and the host file of its feature, and nothing else
             checks.alone = inputs.homelab-shared.lib.checks.alone {
