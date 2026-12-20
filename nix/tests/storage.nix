@@ -21,7 +21,7 @@ pkgs.testers.runNixOSTest {
       networking.hostName = lib.mkForce "node";
       homelab.k3s = {
         bundledNetworking = true;
-        dataDir = lib.mkForce "/var/lib/k3s";
+        dataDir = "/var/lib/k3s";
       };
       # On a real machine these are filesystems of their own, which exist before k3s and the NFS server start
       systemd.tmpfiles.rules = [
