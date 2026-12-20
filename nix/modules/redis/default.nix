@@ -17,6 +17,7 @@ in
     in
     {
       imports = [
+        inputs.homelab-shared.nixosModules.cluster
         redis-contract
         inputs.homelab-monitoring.nixosModules.alloy-contract
         inputs.homelab-monitoring.nixosModules.grafana-contract

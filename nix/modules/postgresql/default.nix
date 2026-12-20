@@ -104,6 +104,7 @@ in
         };
       };
       imports = [
+        inputs.homelab-shared.nixosModules.cluster
         postgresql-contract
         inputs.setup-secrets.nixosModules.default
         inputs.homelab-monitoring.nixosModules.alloy-contract
