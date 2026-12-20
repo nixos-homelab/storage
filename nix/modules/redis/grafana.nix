@@ -105,38 +105,7 @@
                     (g.prom "sum(redis_memory_used_bytes{${j}})" { legend = "used"; })
                     (g.prom "max(redis_mem_fragmentation_ratio{${j}})" { legend = "fragmentation"; })
                   ];
-                  overrides = [
-                    {
-                      matcher = {
-                        id = "byName";
-                        options = "fragmentation";
-                      };
-                      properties = [
-                        {
-                          id = "unit";
-                          value = "none";
-                        }
-                        {
-                          id = "custom.axisPlacement";
-                          value = "right";
-                        }
-                        {
-                          id = "custom.lineStyle";
-                          value = {
-                            fill = "dash";
-                            dash = [
-                              8
-                              6
-                            ];
-                          };
-                        }
-                        {
-                          id = "custom.fillOpacity";
-                          value = 0;
-                        }
-                      ];
-                    }
-                  ];
+                  overrides = [ (g.rightAxis "fragmentation" { unit = "none"; }) ];
                 };
               }
               {
