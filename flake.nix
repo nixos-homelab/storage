@@ -118,8 +118,12 @@
             };
             checks.manifests = inputs.homelab-shared.lib.checks.manifests {
               inherit pkgs;
+              inputs = inputs // {
+                homelab-storage = self;
+              };
               modules = features ++ [
                 inputs.homelab-monitoring.nixosModules.alloy
+                ./nix/hosts/nfs-provisioner.nix
                 ./nix/tests/config.nix
                 {
                   # Evaluates the metrics parts of the modules, off with Alloy
