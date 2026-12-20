@@ -3,6 +3,9 @@
 {
   homelab.features.redis-contract =
     { lib, config, ... }:
+    let
+      cfg = config.homelab.redis;
+    in
     {
       options.homelab.redis = {
         providedBy = lib.mkOption {
@@ -14,7 +17,7 @@
         present = lib.mkOption {
           description = "Whether Redis runs on this host";
           type = lib.types.bool;
-          default = config.homelab.redis.providedBy != [ ];
+          default = cfg.providedBy != [ ];
           defaultText = lib.literalExpression "config.homelab.redis.providedBy != [ ]";
           readOnly = true;
         };
