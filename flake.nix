@@ -109,7 +109,7 @@
                     ];
                 }).config;
             };
-            # Each workload feature evaluates with k3s and the host modules of shared and of the README, and nothing else
+            # Each workload feature evaluates with k3s and the host module of shared and the host file of its feature, and nothing else
             checks.alone = inputs.homelab-shared.lib.checks.alone {
               inherit pkgs;
               inputs = inputs // {
@@ -121,7 +121,7 @@
                 "postgresql"
                 "redis"
               ] self.nixosModules;
-              host = ./nix/host.nix;
+              hosts.nfs-provisioner = ./nix/hosts/nfs-provisioner.nix;
               readme = ./README.md;
             };
             checks.manifests = inputs.homelab-shared.lib.checks.manifests {

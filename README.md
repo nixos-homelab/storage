@@ -23,25 +23,22 @@ For the full list of module options, see [the documentation](https://nixos-homel
 ```
 
 A host sets what [the setup of shared](https://github.com/nixos-homelab/shared#setup)
-names. Beyond that, `nfs-provisioner` needs the export it creates volumes in,
-here with a placeholder value:
+names. A host that runs `nfs-provisioner` adds the export it creates volumes
+in, here with a placeholder value:
 
 ```nix
 { inputs, ... }:
 {
   imports = [ inputs.homelab-storage.nixosModules.nfs-provisioner ];
-  homelab.nfs-provisioner = {
-    path = "/srv/nfs";
-    defaultClass = false;
-  };
+  homelab.nfs-provisioner.path = "/srv/nfs";
 }
 ```
 
 - `homelab.nfs-provisioner.path`: the export on the NFS server that volumes
   are created in.
-- `homelab.nfs-provisioner.defaultClass`: only one provisioner is the
-  default StorageClass, and `nfs-provisioner` and `local-path` both are
-  unless set otherwise. The `false` above is for a host that runs both.
+
+A host that runs `local-path` too sets `defaultClass = false` on one of the
+two, since only one provisioner is the default StorageClass.
 
 Then a host imports the modules it runs:
 
