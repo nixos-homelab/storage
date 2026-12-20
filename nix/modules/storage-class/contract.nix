@@ -25,7 +25,9 @@
       config.assertions = [
         {
           assertion = lib.length cfg.defaultProvidedBy <= 1;
-          message = "${lib.concatMapStringsSep ", " (name: "homelab.${name}") cfg.defaultProvidedBy} are all the default StorageClass; set defaultClass = false on all but one.";
+          message = "${
+            lib.concatMapStringsSep ", " (name: "homelab.${name}") cfg.defaultProvidedBy
+          } are all the default StorageClass; set defaultClass = false on all but one.";
         }
       ];
     };
