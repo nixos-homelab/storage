@@ -86,6 +86,10 @@
               deadnix --fail --no-lambda-pattern-names ${self}
               touch $out
             '';
+            checks.formatting = pkgs.runCommand "formatting" { nativeBuildInputs = [ pkgs.nixfmt ]; } ''
+              find ${self} -name '*.nix' -exec nixfmt --check {} +
+              touch $out
+            '';
             # The PromQL of this flake's alert rules through promtool, with Grafana on to have them
             checks.promql = inputs.homelab-monitoring.lib.alerts.check {
               inherit pkgs;
