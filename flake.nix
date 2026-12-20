@@ -165,6 +165,16 @@
                 ./nix/tests/config.nix
               ];
             };
+            checks.dashboards = inputs.homelab-monitoring.lib.grafana.check {
+              inherit pkgs;
+              inputs = inputs // {
+                homelab-storage = self;
+              };
+              modules = features ++ [
+                ./nix/hosts/nfs-provisioner.nix
+                ./nix/tests/config.nix
+              ];
+            };
             # The VM tests, under the NixOS test driver (needs KVM): `nix build .#nixosTests.<name>`. They stay out of the
             # checks, so a plain `nix flake check` takes minutes; CI runs both
             # nfs-provisioner and postgresql on one node on k3s' bundled network
