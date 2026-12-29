@@ -80,3 +80,10 @@ Importing a module turns its workload on; `homelab.<name>.enable = false` turns 
   more than one does: set `defaultClass = false` on all but one.
 - **smb**: Samba file sharing, with per-user passwords set up through
   `setup-secrets`.
+
+## VM tests
+
+`nix build -L --no-link .#nixosTests.storage` runs all three cases on one node.
+For a focused run, build `.#testCases.storage.postgresql`,
+`.#testCases.storage.nfs-provisioner` or `.#testCases.storage.local-path`.
+Each boots the same fixture and runs only the selected module's `test.py`.

@@ -66,6 +66,7 @@
       in
       {
         imports = [
+          inputs.homelab-shared.flakeModules.checks
           ./nix/features.nix
           (inputs.import-tree ./nix/modules)
         ];
@@ -81,26 +82,6 @@
             shared = [ inputs.homelab-shared.nixosModules.k3s ];
           in
           {
-            # One lock node per homelab repo
-            checks.flake-lock = inputs.homelab-shared.lib.checks.flakeLock {
-              inherit pkgs;
-              lockFile = ./flake.lock;
-            };
-            # The follows that flake-edit derives from the lock
-            checks.flake-follows = inputs.homelab-shared.lib.checks.flakeFollows {
-              inherit pkgs;
-              flake = ./flake.nix;
-              lockFile = ./flake.lock;
-            };
-            # Dead Nix code. Pattern names stay: modules take { config, lib, pkgs, ... } whether they use them or not
-            checks.deadnix = pkgs.runCommand "deadnix" { nativeBuildInputs = [ pkgs.deadnix ]; } ''
-              deadnix --fail --no-lambda-pattern-names ${self}
-              touch $out
-            '';
-            checks.formatting = pkgs.runCommand "formatting" { nativeBuildInputs = [ pkgs.nixfmt ]; } ''
-              find ${self} -name '*.nix' -exec nixfmt --check {} +
-              touch $out
-            '';
             # The PromQL of this flake's alert rules through promtool, with Grafana on to have them
             checks.promql = inputs.homelab-monitoring.lib.alerts.check {
               inherit pkgs;
@@ -178,7 +159,7 @@
             # The VM tests, under the NixOS test driver (needs KVM): `nix build .#nixosTests.<name>`. They stay out of the
             # checks, so a plain `nix flake check` takes minutes; CI runs both
             # nfs-provisioner and postgresql on one node on k3s' bundled network
-            legacyPackages.nixosTests.storage = import ./nix/tests/storage.nix {
+            legacyPackages = import ./nix/tests/storage.nix {
               inherit
                 features
                 inputs
@@ -186,12 +167,6 @@
                 shared
                 ;
             };
-            # That the VM tests evaluate, without building or running them
-            checks.nixos-tests = pkgs.writeText "nixos-tests" (
-              lib.concatMapStringsSep "\n" (test: builtins.unsafeDiscardOutputDependency test.drvPath) (
-                lib.attrValues config.legacyPackages.nixosTests
-              )
-            );
             packages = {
               options-docs = inputs.docs.lib.docs.options {
                 inherit pkgs;
