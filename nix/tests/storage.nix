@@ -67,5 +67,12 @@ pkgs.testers.runNixOSTest {
         diskSize = 8192;
       };
     };
-  testScript = builtins.readFile ./storage.py;
+  testScript = builtins.concatStringsSep "\n" (
+    map builtins.readFile [
+      ./storage.py
+      ../modules/nfs-provisioner/test.py
+      ../modules/local-path/test.py
+      ../modules/postgresql/test.py
+    ]
+  );
 }
